@@ -1,0 +1,1 @@
+{"seed": 1, "env": "balls", "device": "cuda", "hp": {"k": 3, "R": 40, "W": 64, "lr": 0.0003, "burst": 10, "cooldown": 24, "k_revert": 8}, "sec": 149.0}

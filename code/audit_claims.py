@@ -21,10 +21,10 @@ a1, a5 = "a0.01", "a0.05"
 C = [
     ("Abstract/5.1", "0.95", "raw/summary.json H1.stat a0.01", pct(M[a1]["H1"]["stat"], 2)),
     ("5.1", "5.9", "raw/summary.json H1.stat a0.05", pct(M[a5]["H1"]["stat"])),
-    ("5.1", "0.70--1.24", "raw/summary.json H1.ci a0.01",
-     f"{pct(M[a1]['H1']['ci'][0], 2)}--{pct(M[a1]['H1']['ci'][1], 2)}"),
-    ("5.1", "0.57--1.31", "raw/summary.json H1_detail.conf.per_seed a0.01",
-     f"{pct(min(M[a1]['H1_detail']['conf']['per_seed']), 2)}--{pct(max(M[a1]['H1_detail']['conf']['per_seed']), 2)}"),
+    ("5.1", "0.70 to 1.24", "raw/summary.json H1.ci a0.01",
+     f"{pct(M[a1]['H1']['ci'][0], 2)} to {pct(M[a1]['H1']['ci'][1], 2)}"),
+    ("5.1", "0.57 to 1.31", "raw/summary.json H1_detail.conf.per_seed a0.01",
+     f"{pct(min(M[a1]['H1_detail']['conf']['per_seed']), 2)} to {pct(max(M[a1]['H1_detail']['conf']['per_seed']), 2)}"),
     ("5.1", "1.48", "raw/summary.json H1_detail.cusum.rate a0.01", pct(M[a1]["H1_detail"]["cusum"]["rate"], 2)),
     ("5.1", "0.69", "audit.json mnist episode_rate a0.01", pct(AU["mnist"][a1]["agg"]["episode_rate"]["mean"], 2)),
     ("5.1", "58", "audit.json mnist frac_streams_alarm a0.01", f"{100 * AU['mnist'][a1]['agg']['frac_streams_alarm']['mean']:.0f}"),
@@ -74,11 +74,36 @@ TI = J("timing.json")
 C += [
     ("5.3", "0.308", "budget_summary.json mnist a0.01 periodic25.B", f"{BU['mnist']['a0.01']['periodic25']['B']:.3f}"),
     ("5.3", "0.305", "budget_summary.json mnist a0.05 gate.B", f"{BU['mnist']['a0.05']['gate']['B']:.3f}"),
-    ("5.3", "0.001--0.004", "budget_summary.json mnist a0.05 periodic25.dB_vs_gate_ci",
-     "--".join(f"{v:.3f}" for v in BU["mnist"]["a0.05"]["periodic25"]["dB_vs_gate_ci"])),
+    ("5.3", "0.001 to 0.004", "budget_summary.json mnist a0.05 periodic25.dB_vs_gate_ci",
+     " to ".join(f"{v:.3f}" for v in BU["mnist"]["a0.05"]["periodic25"]["dB_vs_gate_ci"])),
     ("5.3", "+7.9", "budget_summary.json mnist a0.05 periodic25.dA2", f"{100 * BU['mnist']['a0.05']['periodic25']['dA2']:+.1f}"),
     ("5.3", "0.56", "timing.json ms_per_stream_step.gate", f"{TI['ms_per_stream_step']['gate']:.2f}"),
     ("5.3", "0.57", "timing.json ms_per_stream_step.always", f"{TI['ms_per_stream_step']['always']:.2f}"),
+]
+# addendum 3 robustness checks (results/robust_summary.json)
+RB = J("robust_summary.json")
+R2m, R1b, R3m, R3b = RB["R2"]["mnist"]["a0.01"]["H1"], RB["R1"], RB["R3"]["mnist"], RB["R3"]["balls"]
+rng_ = lambda L, f: f"{f(min(L))} to {f(max(L))}"
+C += [
+    ("6 R2", "0.61 to 1.33", "robust_summary.json R2 mnist a0.01 H1 ci_two_stage",
+     " to ".join(pct(v, 2) for v in R2m["ci_two_stage"])),
+    ("6 R1", "2.7\\%", "robust_summary.json R1 always B vs frozen",
+     f"{100 * (1 - R1b['always']['B'] / R1b['always']['frozen_B']):.1f}\\%"),
+    ("6 R1", "10\\%", "robust_summary.json R1 a0.01 H3", f"{100 * R1b['a0.01']['H3']:.0f}\\%"),
+    ("6 R1", "28\\%", "robust_summary.json R1 a0.05 H3", f"{100 * R1b['a0.05']['H3']:.0f}\\%"),
+    ("6 R1", "1.002", "robust_summary.json R1 a0.01 gate_A2_ratio", f"{R1b['a0.01']['gate_A2_ratio']:.3f}"),
+    ("6 R1", "1.009", "robust_summary.json R1 a0.05 gate_A2_ratio", f"{R1b['a0.05']['gate_A2_ratio']:.3f}"),
+    ("6 R1", "1.088", "robust_summary.json R1 always A2_ratio", f"{R1b['always']['A2_ratio']:.3f}"),
+    ("6 R3", "5.4 to 5.9", "robust_summary.json R3 mnist open_rate (k=1,3,5)",
+     rng_([R3m[n]["open_rate"] for n in ["k1", "base", "k5"]], pct)),
+    ("6 R3", "4.4 to 4.7", "robust_summary.json R3 balls open_rate (k=1,3,5)",
+     rng_([R3b[n]["open_rate"] for n in ["k1", "base", "k5"]], pct)),
+    ("6 R3", "1.025 to 1.078", "robust_summary.json R3 mnist A2_ratio (k_r=4,8,16)",
+     rng_([R3m[n]["A2_ratio"] for n in ["kr4", "base", "kr16"]], lambda v: f"{v:.3f}")),
+    ("6 R3", "1.012 to 1.035", "robust_summary.json R3 balls A2_ratio (k_r=4,8,16)",
+     rng_([R3b[n]["A2_ratio"] for n in ["kr4", "base", "kr16"]], lambda v: f"{v:.3f}")),
+    ("6 R3", "15\\% more updates", "robust_summary.json R3 mnist upd_ratio kr4 / base",
+     f"{100 * (R3m['kr4']['upd_ratio'] / R3m['base']['upd_ratio'] - 1):.0f}\\% more updates"),
 ]
 # gradual detection delay lives in summary_extra (structure differs); fill if present
 try:

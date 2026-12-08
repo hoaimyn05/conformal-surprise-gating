@@ -21,12 +21,13 @@ Here is what the method does:
 | `code/analysis.py` | The pre-registered analysis: hypotheses H1 to H5, Holm correction, tables and figures. |
 | `code/run_gradual.py`, `code/conformal_cusum.py`, `code/variants.py`, `code/run_variant.py`, `code/analysis_extra.py` | Exploratory analyses, pre-registered in the addendum before they were run. |
 | `code/run_budget.py`, `code/analysis_budget.py`, `code/timing.py`, `code/audit.py` | Exploratory analyses from addendum 2: budget-matched schedules, wall-clock time and the calibration audit. |
+| `code/run_robust.py`, `code/analysis_robust.py` | Robustness checks from addendum 3 (`code/prereg_addendum3.md`, locked before running): seed-level bootstrap, H3 on the bouncing balls with a learning rate and window tuned for that environment, and sensitivity to k and k_r. |
 | `code/dev_*.py` | Development scripts. They ran only on development seeds and streams, before the lock. |
 | `code/config.json`, `code/config_balls.json` | The locked configurations. |
 | `code/prereg.md`, `code/prereg_addendum.md`, `code/prereg_addendum2.md` | The pre-registration and its two addenda. |
 | `code/*_lock.txt` | SHA-256 hashes of the documents, code and configurations at each lock. |
 | `prereg_history/` | Exact copies of two files as they were at a lock. See [PREREGISTRATION_NOTES.md](PREREGISTRATION_NOTES.md). |
-| `results/models/`, `results/models_balls/` | JEPA checkpoints and training manifests: seeds 0 to 4, plus the development seeds 98 and 99 for Moving MNIST. |
+| `results/models/`, `results/models_balls/` | JEPA checkpoints and training manifests: seeds 0 to 4, plus the development seeds 98 and 99 for Moving MNIST and the development seed 99 for the bouncing balls (addendum 3). |
 | `results/raw*/` | Per-seed run manifests and the summary JSON files that the paper's tables are built from. |
 | `results/audit.json`, `results/budget_summary.json`, `results/timing.json` | Summaries of the exploratory analyses. |
 
@@ -95,6 +96,15 @@ python analysis.py ../results/raw_balls ../paper/balls ../code/config_balls.json
 python analysis_extra.py
 python analysis_budget.py
 python audit.py
+```
+
+The robustness checks of addendum 3 are run from `code/` as follows. The second command trains a development model for the bouncing balls (seed 99) and chooses the learning rate and window on development streams.
+
+```bash
+python run_robust.py sens --seed s; AMII_ENV=balls python run_robust.py sens --seed s
+AMII_ENV=balls python train_jepa.py --seed 99 --steps 8000; AMII_ENV=balls python run_robust.py tune
+AMII_ENV=balls python run_robust.py h3 --seed s
+python analysis_robust.py
 ```
 
 The generated tables keep the raw numbers. The paper reports H3 and the recovered fraction (Rec.) as N/A on the bouncing balls, because always-adapt did not reduce the error there. It also labels the grid-tuned ADWIN row "ADWIN, grid δ".

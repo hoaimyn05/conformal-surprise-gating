@@ -1,80 +1,92 @@
-"""Figure 1 (paper/figures/pipeline.{pdf,svg,png}): the pipeline as implemented in
-stream_eval.calibrate / run_system, drawn in two lanes (offline calibration, online
-inference). Drawn at the LNCS text width (4.8 in) so that 6 pt text stays 6 pt.
-Okabe-Ito-derived colours; every component is also identified by its text."""
+"""Figure 1 (paper/figures/pipeline.{pdf,png}): the pipeline as implemented in
+stream_eval.calibrate / run_system. Drawn at the LNCS text width (4.8 in) so that text
+keeps its size in print. Pastel group panels, light box borders, orthogonal arrows only;
+orange boxes are the components proposed here."""
 import os
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.patches import FancyBboxPatch, FancyArrowPatch, Rectangle
+from matplotlib.patches import FancyBboxPatch
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FROZEN, OURS, EDGE = "#e6e6e6", "#f3d9a4", "#333333"   # grey: unchanged; orange tint: proposed
-LANE_C, LANE_I = "#eaf2fa", "#f7f7f7"
-FS = 6.0
 plt.rcParams.update({"font.family": "DejaVu Sans", "mathtext.fontset": "dejavusans"})
+FS, FST = 6.8, 7.4
+WHITE, WEDGE = "#ffffff", "#9fbad6"
+OURS, OEDGE = "#f8d5c2", "#e3a183"
+PANELS = {"blue": ("#eaf2fb", "#c8dcef"), "teal": ("#e5f3f3", "#bddfdf"), "yellow": ("#fff7e3", "#f2dca4")}
+ARROW = "#222222"
 
-fig, ax = plt.subplots(figsize=(4.8, 1.95))
-ax.set_xlim(0, 100)
-ax.set_ylim(0, 41)
+W, H = 4.8, 2.75
+fig = plt.figure(figsize=(W, H))
+ax = fig.add_axes([0, 0, 1, 1])
+ax.set_xlim(0, W)
+ax.set_ylim(0, H)
 ax.axis("off")
 
 
-def box(x, y, w, h, text, fc=FROZEN):
-    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.25,rounding_size=0.9",
-                                fc=fc, ec=EDGE, lw=0.5))
-    ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=FS, linespacing=1.2)
+def panel(x0, y0, x1, y1, kind, title, tx=None):
+    fc, ec = PANELS[kind]
+    ax.add_patch(FancyBboxPatch((x0, y0), x1 - x0, y1 - y0, boxstyle="round,pad=0,rounding_size=0.06",
+                                fc=fc, ec=ec, lw=0.7))
+    ax.text(tx if tx is not None else x0 + 0.08, y1 - 0.06, title, ha="left", va="top", fontsize=FST, color="#1d2b3a")
 
 
-def arrow(p0, p1, ls="-"):
-    ax.add_patch(FancyArrowPatch(p0, p1, arrowstyle="-|>", mutation_scale=5.5, lw=0.55,
-                                 color=EDGE, linestyle=ls, shrinkA=0.5, shrinkB=0.5))
+def box(x0, x1, yc, h, text, ours=False):
+    fc, ec = (OURS, OEDGE) if ours else (WHITE, WEDGE)
+    ax.add_patch(FancyBboxPatch((x0, yc - h / 2), x1 - x0, h, boxstyle="round,pad=0,rounding_size=0.04",
+                                fc=fc, ec=ec, lw=0.7))
+    ax.text((x0 + x1) / 2, yc, text, ha="center", va="center", fontsize=FS, linespacing=1.15, color="#111111")
 
 
-def label(x, y, t, ha="center"):
-    ax.text(x, y, t, ha=ha, va="center", fontsize=FS - 0.5)
+def path(pts, label=None, lpos=None, ha="left"):
+    xs, ys = zip(*pts)
+    ax.plot(xs[:-1] + (xs[-1],), ys[:-1] + (ys[-1],), color=ARROW, lw=0.8, solid_capstyle="butt")
+    ax.annotate("", xy=pts[-1], xytext=pts[-2],
+                arrowprops=dict(arrowstyle="-|>", color=ARROW, lw=0.8, mutation_scale=6, shrinkA=0, shrinkB=0))
+    if label:
+        ax.text(*lpos, label, fontsize=FS, ha=ha, va="center", color="#111111")
 
 
-# ---- lanes
-ax.add_patch(Rectangle((0, 27.6), 100, 13.4, fc=LANE_C, ec="none"))
-ax.add_patch(Rectangle((0, 0), 100, 27.0, fc=LANE_I, ec="none"))
-ax.text(0.8, 39.4, "Calibration (offline, once per model and $\\alpha$)", fontsize=FS,
-        weight="bold", va="center")
-ax.text(0.8, 25.4, "Inference (online, each step $t\\geq R$)", fontsize=FS, weight="bold",
-        va="center")
+# ---------------------------------------------------------------- offline calibration
+panel(0.04, 1.93, 4.76, 2.71, "blue", "Offline calibration")
+yc, h = 2.24, 0.40
+box(0.14, 1.12, yc, h, "Base-regime\ncalibration streams")
+box(1.32, 2.36, yc, h, "Frozen model,\nsurprise $x_t$")
+box(2.56, 3.48, yc, h, "One value\nper stream", ours=True)
+box(3.68, 4.66, yc, h, "Conformal\nthresholds $q$, $q_1$", ours=True)
+for a, b in [(1.12, 1.32), (2.36, 2.56), (3.48, 3.68)]:
+    path([(a, yc), (b, yc)])
 
-# ---- calibration lane
-box(1, 28.8, 19, 8, "$n$ base-regime\ncalibration\nstreams")
-box(24, 28.8, 25, 8, "frozen base model:\n$x_t$ = log surprise minus\nown median over $t<R$")
-box(53, 28.8, 22, 8, "one value per stream:\n$M_j=m_{\\tau_j}$,\n$\\tau_j$ uniform in $[R,T)$", fc=OURS)
-box(79, 28.8, 20, 8, "$q=M_{(\\lceil(n+1)(1-\\alpha)\\rceil)}$\n($k=3$); $q_1$: same\nwith $k=1$", fc=OURS)
-arrow((20.3, 32.8), (23.7, 32.8))
-arrow((49.3, 32.8), (52.7, 32.8))
-arrow((75.3, 32.8), (78.7, 32.8))
+# ---------------------------------------------------------------- online inference
+panel(0.04, 0.36, 3.28, 1.80, "teal", "Online inference")
+panel(3.38, 0.36, 4.76, 1.80, "yellow", "Regime memory")
+yt, yb, hb = 1.30, 0.70, 0.40
+box(0.14, 0.98, 1.00, 0.56, "Frame $o_{t+1}$,\nencoder and\ntrunk (frozen)")
+box(1.18, 2.08, yt, hb, "Base tail,\nalways scored")
+box(2.28, 3.18, yt, hb, "Persistence gate\n$m_t>q$", ours=True)
+box(1.18, 2.08, yb, hb, "Re-adaptation test\non the copy", ours=True)
+box(2.28, 3.18, yb, hb, "Adapted tail copy,\n$B$ steps on last $W$", ours=True)
+box(3.48, 4.66, yt, hb, "Revert: base $x_t\\leq q_1$\nfor $k_r$ steps", ours=True)
+box(3.48, 4.66, yb, hb, "Active model\npredicts $\\hat z_{t+1}$")
+# frame -> base tail and -> re-adaptation test (orthogonal split)
+path([(0.98, 1.00), (1.08, 1.00), (1.08, yt), (1.18, yt)])
+path([(1.08, 1.00), (1.08, yb), (1.18, yb)])
+path([(2.08, yt), (2.28, yt)])
+path([(2.08, yb), (2.28, yb)])
+path([(2.73, yt - hb / 2), (2.73, yb + hb / 2)], "open", (2.77, (yt + yb) / 2))
+path([(3.18, yt), (3.48, yt)])
+path([(3.18, yb), (3.48, yb)])
+path([(4.07, yt - hb / 2), (4.07, yb + hb / 2)], "base active", (4.11, (yt + yb) / 2))
+# thresholds -> gate (q) and -> revert rule (q1)
+path([(3.90, yc - h / 2), (3.90, 1.87), (2.73, 1.87), (2.73, yt + hb / 2)], "$q$", (2.78, 1.62))
+path([(4.44, yc - h / 2), (4.44, yt + hb / 2)], "$q_1$", (4.49, 1.62))
 
-# ---- inference lane
-box(1, 9.5, 19, 10, "frame $o_{t+1}$;\nencoder + trunk\n(frozen, shared)")
-box(24, 14.2, 25, 8, "base tail (frozen),\nalways scored:\n$s_t\\to x_t\\to m_t$")
-box(24, 1.2, 25, 9.8, "adapted tail copy:\n$B$ Adam steps on last $W$;\nre-adapt on own $m_t>q$", fc=OURS)
-box(53, 14.2, 22, 8, "gate: $m_t>q$\n(base active)", fc=OURS)
-box(53, 1.2, 22, 9.8, "revert: base $x\\leq q_1$\nfor $k_r$ steps and not\nworse than the copy", fc=OURS)
-arrow((20.3, 16.5), (23.7, 18))
-arrow((20.3, 12.5), (23.7, 7))
-arrow((49.3, 18.2), (52.7, 18.2))
-arrow((60, 13.9), (49.4, 9.8))
-label(63.5, 12.6, "open: burst", ha="left")
-arrow((49.3, 6.1), (52.7, 6.1))
-ax.text(79, 16.5, "active model\n(base or copy)\npredicts $\\hat z_{t+1}$;\nerror logged\nbefore update",
-        fontsize=FS - 0.5, va="center", linespacing=1.2)
-# thresholds from calibration to inference
-arrow((82, 28.5), (69, 22.6))
-label(78.2, 24.6, "$q$")
-ax.plot([97, 97, 76], [28.5, 6.1, 6.1], color=EDGE, lw=0.55)
-arrow((77.5, 6.1), (75.4, 6.1))
-label(95.5, 8.2, "$q_1$")
+# ---------------------------------------------------------------- legend
+for x, ours, lab in [(1.05, False, "Existing component"), (2.75, True, "Proposed component")]:
+    fc, ec = (OURS, OEDGE) if ours else (WHITE, WEDGE)
+    ax.add_patch(FancyBboxPatch((x, 0.09), 0.30, 0.15, boxstyle="round,pad=0,rounding_size=0.03", fc=fc, ec=ec, lw=0.7))
+    ax.text(x + 0.38, 0.165, lab, fontsize=FS, va="center")
 
-fig.subplots_adjust(0, 0, 1, 1)
-os.makedirs(f"{ROOT}/paper/figures", exist_ok=True)
 for ext in ["pdf", "svg"]:
     fig.savefig(f"{ROOT}/paper/figures/pipeline.{ext}")
 fig.savefig(f"{ROOT}/paper/figures/pipeline.png", dpi=300)

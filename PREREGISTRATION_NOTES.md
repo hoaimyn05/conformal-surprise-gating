@@ -7,8 +7,9 @@ The study has three locks:
 | `code/prereg_lock.txt` | 07 Dec, 03:20 | the confirmatory Moving MNIST runs |
 | `code/prereg_addendum_lock.txt` | 07 Dec, 11:39, plus Note B4 at 11:43 | any test stream of the second environment and the exploratory runs |
 | `code/prereg_addendum2_lock.txt` | 07 Dec, 21:50 | the revision-round analyses |
+| `code/prereg_addendum3_lock.txt` | 08 Dec, 22:54 | the robustness checks requested in review |
 
-All files listed in `prereg_addendum2_lock.txt` match their hashes. Some files listed in the two earlier locks were edited afterwards, so their current hashes no longer match those locks. This note lists every such file, what changed and when.
+All files listed in `prereg_addendum2_lock.txt` and `prereg_addendum3_lock.txt` match their hashes. The analysis script of addendum 3, `analysis_robust.py`, was written after the lock but follows the analyses specified in `prereg_addendum3.md`. Some files listed in the two earlier locks were edited afterwards, so their current hashes no longer match those locks. This note lists every such file, what changed and when.
 
 The edit history was reconstructed from the session log of the work. For `analysis.py` and `variants.py`, the exact locked versions were rebuilt and are stored in `prereg_history/`. Their SHA-256 hashes match the lock files byte for byte. You can check this yourself:
 

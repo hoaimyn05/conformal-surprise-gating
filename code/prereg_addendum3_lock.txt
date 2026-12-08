@@ -1,0 +1,3 @@
+# Addendum 3 lock, 2026-12-08 22:54 +0700, before any addendum-3 run
+b9d677bfef0974f977996de5fcb6d079e09b29e7162741ac3dc258973efa4fba *prereg_addendum3.md
+9340c5baee9e53080b53d9635304de2664d1863b91c56fa1b73fc3639248fdbc *run_robust.py
