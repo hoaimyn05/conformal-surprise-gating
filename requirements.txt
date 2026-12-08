@@ -1,0 +1,7 @@
+# Install PyTorch with CUDA first, e.g.:
+#   pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cu124
+torch==2.6.0
+torchvision==0.21.0
+numpy==2.2.6
+scipy==1.15.3
+matplotlib==3.10.9

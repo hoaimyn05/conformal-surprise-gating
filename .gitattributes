@@ -1,0 +1,2 @@
+# Keep every file byte-identical so the SHA-256 hashes in code/*_lock.txt verify after cloning.
+* -text

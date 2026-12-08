@@ -1,0 +1,19 @@
+Addendum lock: 2026-12-07 11:39:34 SEAST -- before any test-stream run of the second environment.
+Dev check (seed-0 model, dev seeds 900/901, alpha=0.05): A raw median 0.0256; omega 5/10/20: B/A 1.16/1.87/4.19, A2/A1 0.94/1.02/1.01, median delay 36.5/21.0/4.0, miss 0.19/0.15/0.02. Primary omega=10 kept (B/A >= 1.1).
+a05729de2ed719a73b6733e6548884e2c3afe6fafcec025bf1ca6515778076a3 *prereg_addendum.md
+340db269e2253114bc61aa856544334765c4c8dbe8b7ed82a6874c775638e934 *config_balls.json
+3ac9146a1d58eca549c07545aebbb1c26dc9014a55211de7e4fccbcffd25f199 *config.json
+a01a6b3690d70e0a81a06f73355b055bcd27397530b2719613d047ba9440557b *data_balls.py
+c796b7080c6152df4458efa5e85b147bd2946d18ea031416f7411a3a9238e87f *data.py
+204c3aa534fa7d6f317c196d1e1720a1d50537edce27a2d549726bbfdb40fed6 *envsel.py
+7760c99db63897d80c3c3f24ff6a45e66a6dd05cd884d7bf67c63b0b11312f95 *model.py
+7f20083a7b3924bbf4dc94d670f27feee86ba1d48900a72358c814dfc03eb3a6 *stream_eval.py
+7b2f5fb7f674369b1a431963e02b6aa8ff7d90f95f3bbc22008cf4b83519f610 *run_main.py
+dfc880b46eff0b81151bd9c709d0f9edd4dfa2071c394c9b78b200ee2aa68fb7 *train_jepa.py
+417cf0f260089beeff1cb272f244865f2d32c96facb3ddb8e0d9327647addb1e *run_gradual.py
+782b0b659439c0ebc62d44a5e0d6fce63910dbf7d35f18a22488810750eb439a *conformal_cusum.py
+Note B4 appended: 2026-12-07 11:43:03 SEAST (before any run of the variant)
+d318e81230ef912580075d101a9eec2e232055dc927f96437c5855680032f31e *prereg_addendum.md
+2338c7cd05810dac08097bb2938a7d33f5e0a44d2bc722479c9709d41ac1125c *variants.py
+ed4364b859e4314c40a1d796afeb57b70a8292df4fd9cb70c94b482e960cf99a *run_variant.py
+afbcc660fe904bbe3c688eea45b7ddf3a304c00db46e41e08c432d5eb67cd760 *analysis_extra.py

@@ -1,0 +1,26 @@
+{
+ "device": "cuda",
+ "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+ "torch": "2.6.0+cu124",
+ "n_streams": 20,
+ "T": 363,
+ "note": "GPU shared with other jobs",
+ "encode_s": 0.18782789999386296,
+ "base_scoring_s": 0.026009700006397907,
+ "system_loop_s": {
+  "frozen": 5.0199996621813625e-05,
+  "always": 4.161987500003306,
+  "gate": 4.071088000004238,
+  "cusum": 3.462355399999069,
+  "gate_cont": 4.38113809999777,
+  "periodic25": 1.2000264000016614
+ },
+ "ms_per_stream_step": {
+  "frozen": 6.914600085649259e-06,
+  "always": 0.5732765151519705,
+  "gate": 0.5607559228655975,
+  "cusum": 0.47690845730014725,
+  "gate_cont": 0.6034625482090592,
+  "periodic25": 0.1652928925622123
+ }
+}

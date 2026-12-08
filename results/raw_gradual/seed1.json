@@ -1,0 +1,8 @@
+{
+ "seed": 1,
+ "ramp": 40,
+ "data_seed": 500,
+ "device": "cuda",
+ "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+ "sec": 935.8
+}

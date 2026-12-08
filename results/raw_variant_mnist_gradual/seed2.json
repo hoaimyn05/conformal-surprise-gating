@@ -1,0 +1,1 @@
+{"seed": 2, "env": "mnist", "kind": "gradual", "device": "cuda", "sec": 196.6}
